@@ -1,0 +1,225 @@
+-- Bedwars Spoofer
+-- @oxu9
+
+local Players = game:GetService("Players")
+local UserInputService = game:GetService("UserInputService")
+local LocalPlayer = Players.LocalPlayer
+
+-- =========================
+-- RANK ASSET IDS
+-- =========================
+local RANKS = {
+    Bronze    = "rbxassetid://87798970666298",
+    Silver    = "rbxassetid://130079387940469",
+    Gold      = "rbxassetid://119363557180969",
+    Plat      = "rbxassetid://85786690533425",
+    Diamond   = "rbxassetid://112801750374848",
+    Emerald   = "rbxassetid://99762064587133",
+    Nightmare = "rbxassetid://90722852154472",
+}
+
+-- =========================
+-- REFERENCES
+-- =========================
+local fakeStreak
+local fakeRank
+local winsValue
+
+-- =========================
+-- WIN STREAK SPOOF
+-- =========================
+local function spoofStreak(character)
+    local head = character:WaitForChild("Head",5)
+    local nametag = head:WaitForChild("Nametag",5)
+    local counter = nametag:WaitForChild("WinStreakCounter",5)
+    local real = counter:WaitForChild("WinStreakValue",5)
+
+    real.Visible = false
+    if fakeStreak then fakeStreak:Destroy() end
+
+    fakeStreak = real:Clone()
+    fakeStreak.Name = "FakeWinStreakValue"
+    fakeStreak.Visible = true
+    fakeStreak.ZIndex = real.ZIndex + 1
+    fakeStreak.Parent = counter
+end
+
+-- =========================
+-- RANK SPOOF
+-- =========================
+local function spoofRank(character)
+    local head = character:WaitForChild("Head",5)
+    local nametag = head:WaitForChild("Nametag",5)
+    local real = nametag:WaitForChild("RankDisplay",5)
+
+    real.Visible = false
+    if fakeRank then fakeRank:Destroy() end
+
+    fakeRank = real:Clone()
+    fakeRank.Name = "FakeRankDisplay"
+    fakeRank.Visible = true
+    fakeRank.ZIndex = real.ZIndex - 1
+    fakeRank.Parent = real.Parent
+end
+
+-- =========================
+-- WINS SPOOF
+-- =========================
+local function hookWins()
+    local stats = LocalPlayer:WaitForChild("leaderstats",5)
+    if not stats then return end
+    winsValue = stats:WaitForChild("Wins",5)
+end
+
+-- =========================
+-- CHARACTER HOOK
+-- =========================
+local function onCharacter(char)
+    spoofStreak(char)
+    spoofRank(char)
+end
+
+if LocalPlayer.Character then
+    onCharacter(LocalPlayer.Character)
+end
+
+LocalPlayer.CharacterAdded:Connect(onCharacter)
+hookWins()
+LocalPlayer.ChildAdded:Connect(function(c)
+    if c.Name == "leaderstats" then
+        hookWins()
+    end
+end)
+
+-- =========================
+-- GUI
+-- =========================
+local gui = Instance.new("ScreenGui")
+gui.Name = "BedwarsSpooferGUI"
+gui.ResetOnSpawn = false
+gui.Parent = LocalPlayer:WaitForChild("PlayerGui")
+gui.Enabled = false
+
+local frame = Instance.new("Frame")
+frame.Size = UDim2.fromScale(0.3,0.7)
+frame.Position = UDim2.fromScale(0.35,0.15)
+frame.BackgroundColor3 = Color3.fromRGB(28,28,28)
+frame.BorderSizePixel = 0
+frame.Active = true
+frame.Draggable = true
+frame.Parent = gui
+Instance.new("UICorner", frame).CornerRadius = UDim.new(0,22)
+
+-- Header
+local header = Instance.new("TextLabel")
+header.Size = UDim2.fromScale(1,0.12)
+header.BackgroundTransparency = 1
+header.Text = "Bedwars Spoofer\n@oxu9"
+header.Font = Enum.Font.GothamBold
+header.TextScaled = true
+header.TextColor3 = Color3.fromRGB(255,215,0)
+header.Parent = frame
+
+-- =========================
+-- STREAK INPUT
+-- =========================
+local streakBox = Instance.new("TextBox")
+streakBox.Size = UDim2.fromScale(0.8,0.07)
+streakBox.Position = UDim2.fromScale(0.1,0.15)
+streakBox.PlaceholderText = "Win Streak"
+streakBox.Text = ""
+streakBox.ClearTextOnFocus = false
+streakBox.TextScaled = true
+streakBox.Font = Enum.Font.Gotham
+streakBox.BackgroundColor3 = Color3.fromRGB(45,45,45)
+streakBox.TextColor3 = Color3.new(1,1,1)
+streakBox.Parent = frame
+Instance.new("UICorner", streakBox).CornerRadius = UDim.new(0,12)
+
+local streakBtn = Instance.new("TextButton")
+streakBtn.Size = UDim2.fromScale(0.8,0.07)
+streakBtn.Position = UDim2.fromScale(0.1,0.23)
+streakBtn.Text = "Apply"
+streakBtn.TextScaled = true
+streakBtn.Font = Enum.Font.GothamBold
+streakBtn.BackgroundColor3 = Color3.fromRGB(255,215,0)
+streakBtn.TextColor3 = Color3.new(0,0,0)
+streakBtn.Parent = frame
+Instance.new("UICorner", streakBtn).CornerRadius = UDim.new(0,12)
+
+streakBtn.MouseButton1Click:Connect(function()
+    if fakeStreak and streakBox.Text ~= "" then
+        fakeStreak.Text = streakBox.Text
+    end
+end)
+
+-- =========================
+-- WINS INPUT
+-- =========================
+local winsBox = Instance.new("TextBox")
+winsBox.Size = UDim2.fromScale(0.8,0.07)
+winsBox.Position = UDim2.fromScale(0.1,0.32)
+winsBox.PlaceholderText = "Wins"
+winsBox.Text = ""
+winsBox.ClearTextOnFocus = false
+winsBox.TextScaled = true
+winsBox.Font = Enum.Font.Gotham
+winsBox.BackgroundColor3 = Color3.fromRGB(45,45,45)
+winsBox.TextColor3 = Color3.new(1,1,1)
+winsBox.Parent = frame
+Instance.new("UICorner", winsBox).CornerRadius = UDim.new(0,12)
+
+local winsBtn = Instance.new("TextButton")
+winsBtn.Size = UDim2.fromScale(0.8,0.07)
+winsBtn.Position = UDim2.fromScale(0.1,0.40)
+winsBtn.Text = "Apply"
+winsBtn.TextScaled = true
+winsBtn.Font = Enum.Font.GothamBold
+winsBtn.BackgroundColor3 = Color3.fromRGB(255,215,0)
+winsBtn.TextColor3 = Color3.new(0,0,0)
+winsBtn.Parent = frame
+Instance.new("UICorner", winsBtn).CornerRadius = UDim.new(0,12)
+
+winsBtn.MouseButton1Click:Connect(function()
+    local n = tonumber(winsBox.Text)
+    if winsValue and n then
+        winsValue.Value = n -- client-side spoof
+    end
+end)
+
+-- =========================
+-- RANK BUTTONS
+-- =========================
+local startY = 0.50
+local i = 0
+
+for name,id in pairs(RANKS) do
+    local btn = Instance.new("TextButton")
+    btn.Size = UDim2.fromScale(0.45,0.06)
+    btn.Position = UDim2.fromScale(0.05 + (i%2)*0.48, startY + math.floor(i/2)*0.07)
+    btn.Text = name
+    btn.TextScaled = true
+    btn.Font = Enum.Font.GothamBold
+    btn.BackgroundColor3 = Color3.fromRGB(255,215,0)
+    btn.TextColor3 = Color3.new(0,0,0)
+    btn.Parent = frame
+    Instance.new("UICorner", btn).CornerRadius = UDim.new(0,12)
+
+    btn.MouseButton1Click:Connect(function()
+        if fakeRank then
+            fakeRank.Image = id
+        end
+    end)
+
+    i += 1
+end
+
+-- =========================
+-- TOGGLE GUI (0)
+-- =========================
+UserInputService.InputBegan:Connect(function(input,gp)
+    if gp then return end
+    if input.KeyCode == Enum.KeyCode.Zero then
+        gui.Enabled = not gui.Enabled
+    end
+end)
